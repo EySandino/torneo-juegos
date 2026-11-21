@@ -74,3 +74,11 @@ CREATE TABLE Salario (
 
     CONSTRAINT UQ_idPersonal_Salario UNIQUE (id_personal)
 );
+
+CREATE TABLE AuditoriaSalario (
+    id_auditoria INT IDENTITY PRIMARY KEY,
+    id_personal VARCHAR(5) NOT NULL,
+    monto_anterior INT NOT NULL,
+    monto_nuevo INT NOT NULL,
+    fecha DATETIME NOT NULL
+);

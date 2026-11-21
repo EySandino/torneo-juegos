@@ -90,7 +90,7 @@ CREATE TABLE Premios (
     tipo_premio VARCHAR(20) NOT NULL,
 
     id_moneda VARCHAR(3),
-    monto INT,
+    monto DECIMAL(18,2),
     bienes_ganados VARCHAR(20),
 
     CONSTRAINT FK_Torneo_Premio FOREIGN KEY (id_torneo) REFERENCES Torneos(id_torneo),
