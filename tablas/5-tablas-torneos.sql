@@ -9,7 +9,6 @@ CREATE TABLE Torneos (
     tipo_juego VARCHAR(20) NOT NULL,
 
     fecha_inicio DATE NOT NULL,
-    ubicacion VARCHAR(255),
     
     CONSTRAINT FK_Torneo_Juego FOREIGN KEY (id_juego) REFERENCES Videojuegos(id_juego)
 );
@@ -91,7 +90,7 @@ CREATE TABLE Premios (
 
     id_moneda VARCHAR(3),
     monto DECIMAL(18,2),
-    bienes_ganados VARCHAR(20),
+    bienes_ganados VARCHAR(50),
 
     CONSTRAINT FK_Torneo_Premio FOREIGN KEY (id_torneo) REFERENCES Torneos(id_torneo),
     CONSTRAINT FK_Moneda_Premio FOREIGN KEY (id_moneda) REFERENCES Monedas(id_moneda)
@@ -103,4 +102,8 @@ CREATE TABLE Ganadores (
 
     CONSTRAINT FK_Ganador_Participante FOREIGN KEY (id_participante) REFERENCES Participantes(id_participante),
     CONSTRAINT FK_Ganador_Premio FOREIGN KEY (id_premio) REFERENCES Premios(id_premio)
+);
+
+CREATE TABLE JugadoresEquipo (
+    
 );

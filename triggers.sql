@@ -1,8 +1,12 @@
+-- Agrega automaticamente la moneda USD para cada insersion de patrocinio. Toda suma aportada por un patrocinador será en dolares
+
 CREATE TRIGGER TR_Moneda_Patrocinio ON PatrocinadoesTorneos INSTEAD OF INSERT AS
 BEGIN
 	INSERT INTO PatrocinadoesTorneos (id_torneo, id_patrocinador, id_moneda, monto_aportado)
 		SELECT id_torneo, id_patrocinador, 'USD', monto_aportado FROM inserted;
 END;
+
+-- Realiza la conversion del premio a la moneda respectiva segun el pais donde se realiza el torneo
 
 CREATE TRIGGER TR_Coversiones_Premio ON Premios INSTEAD OF INSERT AS
 BEGIN
@@ -21,6 +25,8 @@ BEGIN
 		FROM inserted INNER JOIN VW_Torneo_Equivalencia ON inserted.id_torneo = VW_Torneo_Equivalencia.id_torneo;
 END;
 
+-- Realiza la conversion del salario del empleado segun el pais donde este viva
+
 CREATE TRIGGER TR_Conversiones_Salarios ON Salario INSTEAD OF INSERT AS
 BEGIN
 	INSERT INTO Salario (id_personal, id_moneda, monto, frecuencia_pago)
@@ -32,17 +38,28 @@ BEGIN
 		FROM inserted INNER JOIN VW_Personal_Equivalencia ON inserted.id_personal = VW_Personal_Equivalencia.id_personal;
 END;
 
-CREATE TRIGGER TR_Asignar_Activo ON ActivosTorneo AFTER INSERT AS
+-- Genera boletos automaticamente cuando un torneo se cree
+
+CREATE TRIGGER TR_Creacion_Boletos ON Torneos AFTER INSERT AS
 BEGIN
-    UPDATE Inventario
-        SET cantidad_disponible = cantidad_disponible - 1
-        WHERE numero_serie IN (SELECT numero_serie FROM inserted);
+	WITH NumeroBoletos AS (SELECT 1 AS n UNION ALL SELECT n + 1 FROM NumeroBoletos WHERE n < 20)
+	
+	INSERT INTO Boletos (id_torneo, precio, nombre_espectador, apellido_espectador, correo_espectador, fecha_compra, asistido)
+		SELECT inserted.id_torneo, 20.00, NULL, NULL, NULL, NULL, NULL
+			FROM inserted CROSS JOIN NumeroBoletos OPTION (MAXRECURSION 20);
 END;
 
-CREATE TRIGGER TR_Auditoria_Salario ON Salario AFTER UPDATE AS
+-- Genera la entrada para la tabla de audiencia por cada torneo creado
+CREATE TRIGGER TR_Generar_Audiencia ON Torneos AFTER INSERT AS
 BEGIN
-    INSERT INTO AuditoriaSalario (id_personal, monto_anterior, monto_nuevo, fecha)
-        SELECT I.id_personal, D.monto, I.monto, GETDATE()
-        FROM inserted I
-            INNER JOIN deleted D ON I.id_personal = D.id_personal;
+	INSERT INTO Audiencia (id_torneo, viewers_twitch, viewers_yt, asistencias_presencial)
+		SELECT inserted.id_torneo, 0, 0, 0 FROM inserted
+END;
+
+-- Suma la cantidad de asistencias presenciales por cada persona que compra va al evento
+CREATE OR ALTER TRIGGER TR_Suma_Asistencia ON Boletos AFTER UPDATE AS
+BEGIN
+    UPDATE Audiencia SET Audiencia.asistencias_presencial = Audiencia.asistencias_presencial + 1
+		FROM Audiencia INNER JOIN inserted ON Audiencia.id_torneo = inserted.id_torneo INNER JOIN deleted ON inserted.id_boleto = deleted.id_boleto
+			WHERE inserted.asistido = 1 AND (deleted.asistido IS NULL OR deleted.asistido <> 1);
 END;

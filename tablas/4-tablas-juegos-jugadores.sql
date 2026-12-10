@@ -43,3 +43,11 @@ CREATE TABLE DireccionesJugadores (
 
     CONSTRAINT FK_Jugador_Direccion FOREIGN KEY (numero_cedula) REFERENCES Jugadores(numero_cedula)
 );
+
+CREATE TABLE EquiposJugadores (
+    id_equipo INT NOT NULL,
+    numero_cedula VARCHAR(20) NOT NULL,
+
+    CONSTRAINT FK_EquipoJugador_Equipo FOREIGN KEY (id_equipo) REFERENCES Equipos(id_equipo),
+    CONSTRAINT FK_EquipoJugador_Jugador FOREIGN KEY (numero_cedula) REFERENCES Jugadores(numero_cedula)
+);
